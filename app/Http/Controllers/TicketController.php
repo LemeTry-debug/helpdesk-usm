@@ -13,4 +13,20 @@ class TicketController extends Controller
 
         return view('tickets.index', compact('tickets'));
     }
+
+    public function profil()
+    {
+        $pelapor = [
+            'nama' => 'Raka Pratama',
+            'prodi' => 'Teknik Informatika',
+        ];
+
+        $jenisMasalah = [
+            'Jaringan & Akses Internet (Wi-Fi / LAN)',
+            'Perangkat Ruang Kelas & Lab (Proyektor / PC / Printer)',
+            'Akun & Layanan Sistem Kampus (Email / Portal)',
+        ];
+
+        return view('tickets.profil', compact('pelapor', 'jenisMasalah'));
+    }
 }
