@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Ticket;
+
 class TicketController extends Controller
 {
     public function index()
     {
-        $tickets = [
-            ['id' => 1, 'title' => 'Wi-Fi lab tidak tersambung'],
-            ['id' => 2, 'title' => 'Proyektor ruang belajar redup'],
-        ];
+        $tickets = Ticket::latest()->get();
 
         return view('tickets.index', compact('tickets'));
     }
