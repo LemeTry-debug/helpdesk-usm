@@ -32,6 +32,12 @@
     @endif
 
     <p>Total: {{ $tickets->total() }}</p>
+    <p>
+        Ringkasan status pada seluruh hasil pencarian/filter (bukan hanya halaman aktif):
+        open={{ $statusSummary->get('open', 0) }},
+        in_progress={{ $statusSummary->get('in_progress', 0) }},
+        resolved={{ $statusSummary->get('resolved', 0) }}.
+    </p>
 
     <table>
         <thead>
@@ -48,7 +54,7 @@
                     <td><a href="{{ route('tickets.show', $ticket) }}">{{ $ticket->title }}</a></td>
                     <td>{{ $ticket->category?->name ?? '-' }}</td>
                     <td>{{ $ticket->priority }}</td>
-                    <td>{{ $ticket->status }}</td>
+                    <td>[{{ $ticket->status }}]</td>
                 </tr>
             @empty
                 <tr>

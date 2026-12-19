@@ -5,6 +5,5 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('tickets.index'));
 
-Route::resource('tickets', TicketController::class)
-    ->only(['index', 'create', 'store', 'show']);
+Route::resource('tickets', TicketController::class);
 Route::get('/profil-pelapor', [TicketController::class, 'profil'])->name('tickets.profil');

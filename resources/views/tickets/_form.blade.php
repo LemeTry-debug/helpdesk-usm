@@ -50,7 +50,17 @@
 
 @if ($ticket->exists)
     <div>
-        <strong>Status:</strong> {{ $ticket->status }}
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            @foreach (['open', 'in_progress', 'resolved'] as $status)
+                <option value="{{ $status }}" @selected(old('status', $ticket->status) === $status)>
+                    {{ $status }}
+                </option>
+            @endforeach
+        </select>
+        @error('status')
+            <div>{{ $message }}</div>
+        @enderror
     </div>
 @endif
 

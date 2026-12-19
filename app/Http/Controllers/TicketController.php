@@ -25,16 +25,20 @@ class TicketController extends Controller
         $categoryId = isset($validated['category_id']) ? (int) $validated['category_id'] : null;
         $q = $validated['q'] ?? '';
 
-        $tickets = Ticket::with('category')
+        $ticketQuery = Ticket::with('category')
             ->when($q !== '', fn ($query) => $query->where('title', 'like', '%'.$q.'%'))
-            ->when($categoryId !== null, fn ($query) => $query->where('category_id', $categoryId))
-            ->latest()
-            ->paginate(5)
-            ->withQueryString();
+            ->when($categoryId !== null, fn ($query) => $query->where('category_id', $categoryId));
+
+        $statusSummary = (clone $ticketQuery)
+            ->selectRaw('status, count(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $tickets = (clone $ticketQuery)->latest()->paginate(5)->withQueryString();
 
         $categories = Category::orderBy('name')->get();
 
-        return view('tickets.index', compact('tickets', 'q', 'categories', 'categoryId'));
+        return view('tickets.index', compact('tickets', 'q', 'categories', 'categoryId', 'statusSummary'));
     }
 
     public function show(Ticket $ticket)
@@ -78,6 +82,42 @@ class TicketController extends Controller
         return redirect()
             ->route('tickets.show', $ticket)
             ->with('success', 'Tiket berhasil dibuat.');
+    }
+
+    public function edit(Ticket $ticket)
+    {
+        $categories = Category::orderBy('name')->get();
+
+        return view('tickets.edit', compact('ticket', 'categories'));
+    }
+
+    public function update(Request $request, Ticket $ticket)
+    {
+        $data = $request->validate([
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'title' => ['required', 'string', 'min:5', 'max:120'],
+            'description' => ['required', 'string', 'min:10', 'max:2000'],
+            'priority' => ['required', 'in:low,medium,high'],
+            'status' => ['required', 'in:open,in_progress,resolved'],
+        ], [
+            'status.required' => 'Status tiket wajib dipilih.',
+            'status.in' => 'Status harus bernilai open, in_progress, atau resolved.',
+        ]);
+
+        $ticket->update($data);
+
+        return redirect()
+            ->route('tickets.show', $ticket)
+            ->with('success', 'Tiket diperbarui.');
+    }
+
+    public function destroy(Ticket $ticket)
+    {
+        $ticket->delete();
+
+        return redirect()
+            ->route('tickets.index')
+            ->with('success', 'Tiket dihapus.');
     }
 
     public function profil()

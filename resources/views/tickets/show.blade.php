@@ -9,5 +9,14 @@
     <p><strong>Status:</strong> {{ $ticket->status }}</p>
     <p><strong>Deskripsi:</strong></p>
     <div style="white-space: pre-wrap;">{{ $ticket->description }}</div>
+    <p>
+        <a href="{{ route('tickets.edit', $ticket) }}">Edit</a>
+    </p>
+    <form method="POST" action="{{ route('tickets.destroy', $ticket) }}"
+        onsubmit="return confirm('Hapus tiket ini?')">
+        @csrf
+        @method('DELETE')
+        <button type="submit">Hapus</button>
+    </form>
     <p><a href="{{ route('tickets.index') }}">Kembali ke daftar tiket</a></p>
 @endsection
