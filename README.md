@@ -56,3 +56,12 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Pertemuan 1 — Ringkasan alur request
+
+Saat browser membuka `/tickets`, permintaan HTTP diterima oleh route `GET /tickets` pada `routes/web.php`.
+Route memanggil method `index()` pada `TicketController`.
+Controller membuat dua data tiket dummy dan meneruskannya ke view `tickets.index`.
+View `resources/views/tickets/index.blade.php` membaca data tersebut dan menghasilkan HTML.
+Respons HTML dikirim kembali oleh Laravel ke browser untuk ditampilkan.
+Dengan demikian, route menentukan pemetaan URL ke aksi, controller menyiapkan data, dan view bertanggung jawab menyajikan tampilan.

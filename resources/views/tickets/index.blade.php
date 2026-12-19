@@ -8,7 +8,7 @@
     <h1>Daftar tiket</h1>
     <ul>
         @foreach ($tickets as $ticket)
-            <li>{{ $ticket->id }} {{ $ticket->title }} ({{ $ticket->status }})</li>
+            <li>{{ $ticket['id'] }} — {{ $ticket['title'] }}</li>
         @endforeach
     </ul>
 </body>
