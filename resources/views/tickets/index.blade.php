@@ -3,6 +3,14 @@
 @section('title', 'Daftar Tiket')
 
 @section('content')
+    @php
+        $statusLabels = [
+            'open' => 'Open',
+            'in_progress' => 'In Progress',
+            'resolved' => 'Resolved',
+        ];
+    @endphp
+
     <h1>Daftar tiket</h1>
     <p><a href="{{ route('tickets.create') }}">Buat tiket</a></p>
 
@@ -54,7 +62,11 @@
                     <td><a href="{{ route('tickets.show', $ticket) }}">{{ $ticket->title }}</a></td>
                     <td>{{ $ticket->category?->name ?? '-' }}</td>
                     <td>{{ $ticket->priority }}</td>
-                    <td>[{{ $ticket->status }}]</td>
+                    <td>
+                        <span class="badge badge-{{ $ticket->status }}">
+                            {{ $statusLabels[$ticket->status] ?? $ticket->status }}
+                        </span>
+                    </td>
                 </tr>
             @empty
                 <tr>
