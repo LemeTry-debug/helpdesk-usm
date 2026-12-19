@@ -4,6 +4,7 @@
 
 @section('content')
     <h1>Daftar tiket</h1>
+    <p><a href="{{ route('tickets.create') }}">Buat tiket</a></p>
 
     <form method="GET" action="{{ route('tickets.index') }}">
         <label for="q">Cari judul</label>

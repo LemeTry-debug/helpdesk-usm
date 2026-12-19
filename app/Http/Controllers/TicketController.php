@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
@@ -41,6 +42,42 @@ class TicketController extends Controller
         $ticket->load('category');
 
         return view('tickets.show', compact('ticket'));
+    }
+
+    public function create()
+    {
+        $ticket = new Ticket(['priority' => 'medium', 'status' => 'open']);
+        $categories = Category::orderBy('name')->get();
+
+        return view('tickets.create', compact('ticket', 'categories'));
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'title' => ['required', 'string', 'min:5', 'max:120'],
+            'description' => ['required', 'string', 'min:10', 'max:2000'],
+            'priority' => ['required', 'in:low,medium,high'],
+        ], [
+            'category_id.required' => 'Kategori wajib dipilih.',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
+            'title.required' => 'Judul tiket wajib diisi.',
+            'title.min' => 'Judul tiket minimal 5 karakter.',
+            'title.max' => 'Judul tiket maksimal 120 karakter.',
+            'description.required' => 'Deskripsi wajib diisi.',
+            'description.min' => 'Deskripsi minimal 10 karakter.',
+            'priority.in' => 'Prioritas harus bernilai low, medium, atau high.',
+        ]);
+
+        $data['user_id'] = User::where('email', 'alya@example.test')->firstOrFail()->id;
+        $data['status'] = 'open';
+
+        $ticket = Ticket::create($data);
+
+        return redirect()
+            ->route('tickets.show', $ticket)
+            ->with('success', 'Tiket berhasil dibuat.');
     }
 
     public function profil()
