@@ -1,15 +1,67 @@
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <title>Helpdesk TI Kampus</title>
-</head>
-<body>
+@extends('layouts.app')
+
+@section('title', 'Daftar Tiket')
+
+@section('content')
     <h1>Daftar tiket</h1>
-    <ul>
-        @foreach ($tickets as $ticket)
-            <li>{{ $ticket['id'] }} — {{ $ticket['title'] }}</li>
-        @endforeach
-    </ul>
-</body>
-</html>
+
+    <form method="GET" action="{{ route('tickets.index') }}">
+        <label for="q">Cari judul</label>
+        <input type="search" id="q" name="q" value="{{ $q }}" maxlength="120">
+
+        <label for="category_id">Kategori</label>
+        <select id="category_id" name="category_id">
+            <option value="">Semua kategori</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}" @selected($categoryId === $category->id)>
+                    {{ $category->name }}
+                </option>
+            @endforeach
+        </select>
+
+        <button type="submit">Cari</button>
+        <a href="{{ route('tickets.index') }}">Reset</a>
+    </form>
+
+    @if ($categoryId !== null)
+        @php($selectedCategory = $categories->firstWhere('id', $categoryId))
+        @if ($selectedCategory)
+            <p>Kategori terpilih: {{ $selectedCategory->name }}</p>
+        @endif
+    @endif
+
+    <p>Total: {{ $tickets->total() }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Prioritas</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($tickets as $ticket)
+                <tr>
+                    <td><a href="{{ route('tickets.show', $ticket) }}">{{ $ticket->title }}</a></td>
+                    <td>{{ $ticket->category?->name ?? '-' }}</td>
+                    <td>{{ $ticket->priority }}</td>
+                    <td>{{ $ticket->status }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="4">Belum ada tiket yang sesuai.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    @if ($tickets->previousPageUrl())
+        <a href="{{ $tickets->previousPageUrl() }}">Sebelumnya</a>
+    @endif
+
+    @if ($tickets->nextPageUrl())
+        <a href="{{ $tickets->nextPageUrl() }}">Berikutnya</a>
+    @endif
+@endsection

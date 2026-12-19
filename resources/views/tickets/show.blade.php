@@ -1,0 +1,13 @@
+@extends('layouts.app')
+
+@section('title', $ticket->title)
+
+@section('content')
+    <h1>{{ $ticket->title }}</h1>
+    <p><strong>Kategori:</strong> {{ $ticket->category?->name ?? '-' }}</p>
+    <p><strong>Prioritas:</strong> {{ $ticket->priority }}</p>
+    <p><strong>Status:</strong> {{ $ticket->status }}</p>
+    <p><strong>Deskripsi:</strong></p>
+    <div style="white-space: pre-wrap;">{{ $ticket->description }}</div>
+    <p><a href="{{ route('tickets.index') }}">Kembali ke daftar tiket</a></p>
+@endsection
