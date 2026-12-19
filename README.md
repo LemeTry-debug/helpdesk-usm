@@ -65,3 +65,46 @@ Controller membuat dua data tiket dummy dan meneruskannya ke view `tickets.index
 View `resources/views/tickets/index.blade.php` membaca data tersebut dan menghasilkan HTML.
 Respons HTML dikirim kembali oleh Laravel ke browser untuk ditampilkan.
 Dengan demikian, route menentukan pemetaan URL ke aksi, controller menyiapkan data, dan view bertanggung jawab menyajikan tampilan.
+
+## Pertemuan 2 — Database, relasi, dan seeder
+
+Relasi sederhana:
+
+```text
+User 1 --- * Ticket * --- 1 Category
+```
+
+- Satu `User` memiliki banyak `Ticket`.
+- Satu `Category` memiliki banyak `Ticket`.
+- Setiap `Ticket` dimiliki oleh satu `User` dan satu `Category`.
+
+Menjalankan baseline P2:
+
+```bash
+php artisan migrate:fresh --seed
+php artisan db:seed
+php artisan db:seed
+```
+
+Jalankan tugas tambahan P2 secara terpisah:
+
+```bash
+php artisan db:seed --class=P02AdditionalSeeder
+```
+
+Contoh query P2:
+
+```php
+$alya = App\Models\User::where('email', 'alya@example.test')->first();
+$alya->tickets()->count();
+
+App\Models\Ticket::whereHas('category', fn ($query) =>
+    $query->where('name', 'Jaringan')
+)->get();
+
+App\Models\Ticket::where('priority', 'high')->get();
+
+App\Models\Ticket::with(['user', 'category'])->first()->toArray();
+```
+
+`category_id` sebaiknya foreign key agar setiap tiket hanya merujuk kategori yang benar-benar ada dan perubahan/penghapusan data dapat dikendalikan konsisten oleh constraint database.
