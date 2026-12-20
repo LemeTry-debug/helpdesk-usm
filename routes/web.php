@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TicketApiController;
 use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,5 +17,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::resource('tickets', TicketController::class);
+
+    Route::prefix('api')->name('api.')->group(function () {
+        Route::get('/tickets', [TicketApiController::class, 'index'])->name('tickets.index');
+        Route::post('/tickets', [TicketApiController::class, 'store'])->name('tickets.store');
+        Route::get('/tickets/{ticket}', [TicketApiController::class, 'show'])->name('tickets.show');
+    });
 });
 Route::get('/profil-pelapor', [TicketController::class, 'profil'])->name('tickets.profil');
