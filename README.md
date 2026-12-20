@@ -108,3 +108,70 @@ App\Models\Ticket::with(['user', 'category'])->first()->toArray();
 ```
 
 `category_id` sebaiknya foreign key agar setiap tiket hanya merujuk kategori yang benar-benar ada dan perubahan/penghapusan data dapat dikendalikan konsisten oleh constraint database.
+
+## Pertemuan 7 — Kontrak Endpoint API
+
+Endpoint P7 didaftarkan pada `routes/web.php`, memakai session cookie/middleware `web` dan `auth`, serta harus dipanggil dari origin yang sama. Endpoint bukan API bearer-token/Sanctum.
+
+### Daftar tiket
+
+- **Method/URL:** `GET /api/tickets`
+- **Parameter:** `q` opsional (maks. 120 karakter), `status` opsional (`open`, `in_progress`, `resolved`), `priority` opsional (`low`, `medium`, `high`), dan `page` bawaan pagination.
+- **Sukses:** `200` dengan:
+
+```json
+{
+  "data": [],
+  "meta": {
+    "current_page": 1,
+    "last_page": 1,
+    "total": 0
+  }
+}
+```
+
+- **Contoh filter:** `GET /api/tickets?status=open&priority=high&page=2`
+
+### Buat tiket
+
+- **Method/URL:** `POST /api/tickets`
+- **Header:** `Accept: application/json`, `Content-Type: application/json`, dan `X-CSRF-TOKEN` yang diambil dari meta CSRF; request memakai cookie session origin yang sama.
+- **Body contoh:**
+
+```json
+{
+  "title": "Wi-Fi ruang praktikum terputus",
+  "description": "Koneksi terputus saat latihan selama beberapa menit.",
+  "category_id": 1,
+  "priority": "high"
+}
+```
+
+- **Sukses:** `201` dan objek tiket pada `data`, dengan `status` otomatis `open`.
+- **Error:** `422` dengan `errors` untuk input tidak valid.
+
+### Detail tiket
+
+- **Method/URL:** `GET /api/tickets/{ticket}`
+- **Sukses:** `200` dan objek tiket pada `data`.
+- **Error kepemilikan:** `403` jika tiket bukan milik user login.
+- **Tidak ada:** `404` jika ID tidak ditemukan.
+
+### Respons error lain
+
+- `401`: tidak login dan request meminta JSON.
+- `403`: Gate kepemilikan menolak detail tiket pengguna lain.
+- `404`: tiket tidak ada.
+- `422`: parameter filter atau body create tidak memenuhi validasi.
+
+Catatan request browser:
+
+```javascript
+const res = await fetch('/api/tickets', {
+  credentials: 'same-origin',
+  headers: {'Accept': 'application/json'}
+});
+console.log(res.status, await res.json());
+```
+
+Untuk POST, ambil token dari `<meta name="csrf-token">`, kirim `X-CSRF-TOKEN`, dan sertakan `credentials: 'same-origin'`. Request POST tanpa token dari browser/origin yang tidak sah dapat ditolak proteksi Laravel; request dengan Accept JSON dapat menampilkan respons JSON ketika konteks request memang memenuhi alur token.

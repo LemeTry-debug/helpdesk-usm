@@ -54,6 +54,45 @@ class TicketApiTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_index_combined_filters_page_two_stays_in_owner_scope(): void
+    {
+        $alya = User::where('email', 'alya@example.test')->firstOrFail();
+        $bima = User::where('email', 'bima@example.test')->firstOrFail();
+        $category = Category::firstOrFail();
+
+        for ($i = 1; $i <= 11; $i++) {
+            $alya->tickets()->create([
+                'category_id' => $category->id,
+                'title' => 'Tiket filter halaman dua '.$i,
+                'description' => 'Deskripsi tiket filter halaman dua untuk pengujian P7.',
+                'priority' => 'high',
+                'status' => 'open',
+            ]);
+        }
+
+        $response = $this->actingAs($alya)
+            ->getJson(route('api.tickets.index').'?status=open&priority=high&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.current_page', 2);
+
+        foreach ($response->json('data') as $ticket) {
+            $this->assertSame('open', $ticket['status']);
+            $this->assertSame('high', $ticket['priority']);
+            $this->assertSame($alya->id, Ticket::findOrFail($ticket['id'])->user_id);
+            $this->assertNotSame($bima->id, Ticket::findOrFail($ticket['id'])->user_id);
+        }
+    }
+
+    public function test_invalid_status_filter_is_rejected(): void
+    {
+        $alya = User::where('email', 'alya@example.test')->firstOrFail();
+
+        $this->actingAs($alya)
+            ->getJson(route('api.tickets.index').'?status=urgent')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('status');
+    }
+
     public function test_store_contract_and_validation(): void
     {
         $alya = User::where('email', 'alya@example.test')->firstOrFail();
