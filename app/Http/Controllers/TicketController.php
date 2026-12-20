@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Ticket;
-use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TicketController extends Controller
 {
@@ -25,7 +25,7 @@ class TicketController extends Controller
         $categoryId = isset($validated['category_id']) ? (int) $validated['category_id'] : null;
         $q = $validated['q'] ?? '';
 
-        $ticketQuery = Ticket::with('category')
+        $ticketQuery = $request->user()->tickets()->with('category')
             ->when($q !== '', fn ($query) => $query->where('title', 'like', '%'.$q.'%'))
             ->when($categoryId !== null, fn ($query) => $query->where('category_id', $categoryId));
 
@@ -43,6 +43,7 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket)
     {
+        Gate::authorize('manage-ticket', $ticket);
         $ticket->load('category');
 
         return view('tickets.show', compact('ticket'));
@@ -74,10 +75,9 @@ class TicketController extends Controller
             'priority.in' => 'Prioritas harus bernilai low, medium, atau high.',
         ]);
 
-        $data['user_id'] = User::where('email', 'alya@example.test')->firstOrFail()->id;
         $data['status'] = 'open';
 
-        $ticket = Ticket::create($data);
+        $ticket = $request->user()->tickets()->create($data);
 
         return redirect()
             ->route('tickets.show', $ticket)
@@ -86,6 +86,7 @@ class TicketController extends Controller
 
     public function edit(Ticket $ticket)
     {
+        Gate::authorize('manage-ticket', $ticket);
         $categories = Category::orderBy('name')->get();
 
         return view('tickets.edit', compact('ticket', 'categories'));
@@ -93,6 +94,7 @@ class TicketController extends Controller
 
     public function update(Request $request, Ticket $ticket)
     {
+        Gate::authorize('manage-ticket', $ticket);
         $data = $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'title' => ['required', 'string', 'min:5', 'max:120'],
@@ -113,6 +115,7 @@ class TicketController extends Controller
 
     public function destroy(Ticket $ticket)
     {
+        Gate::authorize('manage-ticket', $ticket);
         $ticket->delete();
 
         return redirect()
