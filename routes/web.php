@@ -18,6 +18,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::resource('tickets', TicketController::class);
     Route::view('/mvp', 'mvp.index')->name('mvp.index');
+    Route::get('/mvvm', function () {
+        $categories = \App\Models\Category::select('id', 'name')->orderBy('name')->get();
+
+        return view('mvvm.index', compact('categories'));
+    })->name('mvvm.index');
 
     Route::prefix('api')->name('api.')->group(function () {
         Route::get('/tickets', [TicketApiController::class, 'index'])->name('tickets.index');
