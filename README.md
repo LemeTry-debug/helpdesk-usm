@@ -175,3 +175,58 @@ console.log(res.status, await res.json());
 ```
 
 Untuk POST, ambil token dari `<meta name="csrf-token">`, kirim `X-CSRF-TOKEN`, dan sertakan `credentials: 'same-origin'`. Request POST tanpa token dari browser/origin yang tidak sah dapat ditolak proteksi Laravel; request dengan Accept JSON dapat menampilkan respons JSON ketika konteks request memang memenuhi alur token.
+
+## Pertemuan 10 — Reproduksi dan rilis demo
+
+### Prasyarat
+
+- Windows, PHP 8.4.28 atau versi kompatibel Laravel 13
+- Laravel 13.48.0
+- Composer
+- Git
+- SQLite/PDO SQLite
+
+Versi frontend lokal:
+
+- jQuery 3.7.1
+- Underscore 1.13.7
+- Backbone.js 1.6.0
+- Vue 3.5.13
+
+Vendor frontend disimpan di `public/vendor/` dan diambil dari distribusi paket/resmi registry. Pertahankan pemberitahuan lisensi yang disertakan distribusi.
+
+### Instalasi dari clone baru
+
+```powershell
+composer install
+Copy-Item .env.example .env
+New-Item database/database.sqlite -ItemType File -Force
+php artisan key:generate
+php artisan config:clear
+php artisan migrate --seed
+php artisan test
+php artisan serve
+```
+
+Pastikan `.env` disiapkan dengan `DB_CONNECTION=sqlite` dan `DB_DATABASE` menunjuk database SQLite yang digunakan. Jangan commit `.env`, credential, atau `database/database.sqlite` latihan jika kebijakan repository tidak mengizinkannya.
+
+### Akun demo lokal
+
+- `alya@example.test` / `Latihan-123!`
+- `bima@example.test` / `Latihan-123!`
+
+Akun demo hanya untuk lingkungan latihan lokal.
+
+### Halaman dan arsitektur
+
+- `/tickets`: CRUD MVC Laravel.
+- `/mvp`: pemisahan Model/Collection, Passive View, Presenter, dan Repository dengan Backbone.
+- `/mvvm`: binding reaktif Vue 3; pencarian/filter berlaku pada halaman API pertama yang dimuat.
+- `/api/tickets`: kontrak JSON berbasis session cookie/origin yang sama dan dilindungi autentikasi/CSRF.
+
+Pengujian P10:
+
+```powershell
+php artisan test --filter=TicketFeatureTest
+php artisan test
+```
